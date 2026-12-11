@@ -1,0 +1,17 @@
+[package]
+name = "m12_async"
+description = "Module 12: Async Rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Swap the exercise stubs for the reference solutions:
+#   cargo test -p m12_async --features solutions
+solutions = []
+
+[dependencies]
+tokio.workspace = true
+

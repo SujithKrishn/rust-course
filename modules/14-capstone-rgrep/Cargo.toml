@@ -1,0 +1,16 @@
+[package]
+name = "m14_capstone_rgrep"
+description = "Module 14: Capstone - build a grep clone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rgrep"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rgrep"
+path = "src/main.rs"

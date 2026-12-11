@@ -1,0 +1,14 @@
+# Build output
+/target
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Coverage / profiling
+*.profraw
+lcov.info
+flamegraph.svg
+perf.data*

@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  starter-code-compiles:
+    name: Starter code compiles (exercises with todo!())
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --all-targets
+
+  solutions-pass:
+    name: Reference solutions pass every test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --all-features
+
+  stubs-are-red:
+    name: Every exercise module starts out failing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Each exercise crate must have failing tests until solved
+        shell: bash
+        run: |
+          set -u
+          for crate in m01_basics m02_ownership m03_structs_enums m04_collections m05_error_handling \
+                       m06_generics_traits m07_lifetimes m08_closures_iterators m09_smart_pointers \
+                       m10_modules_testing m11_concurrency m12_async m13_macros_unsafe; do
+            if cargo test -p "$crate" --quiet >/dev/null 2>&1; then
+              echo "::error::$crate passes without any solution - its tests are too weak"
+              exit 1
+            fi
+            echo "ok: $crate is red until solved"
+          done
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --all-features
